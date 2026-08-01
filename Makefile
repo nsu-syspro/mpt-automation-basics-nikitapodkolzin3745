@@ -1,0 +1,27 @@
+name := $(shell jq -r .name config.json)
+version := $(shell jq -r .version config.json)
+
+TARGET = build/$(name)
+
+all: $(TARGET)
+
+$(TARGET): config.json src/wordcount.c
+	mkdir -p build
+	gcc src/wordcount.c \
+		-DNAME='"'$(name)'"' \
+		-DVERSION='"'$(version)'"' \
+		-o$(TARGET)
+
+clean:
+	rm -rf build
+
+check: $(TARGET)
+	@for test in test/*.txt ; do \
+		./$(TARGET) < $$test > $${test%.txt}.actual ; \
+		diff $${test%.txt}.actual $${test%.txt}.expected ; \
+		CODE=$$? ; \
+		rm $${test%.txt}.actual ; \
+		if [[ $$CODE -ne 0 ]] ; then exit 1 ; fi ; \
+	done
+
+	rm -rf build

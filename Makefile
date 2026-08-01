@@ -24,4 +24,4 @@ check: $(TARGET)
 		if [ $$CODE -ne 0 ] ; then exit 1 ; fi ; \
 	done
 
-	rm -rf build
+# 	rm -rf build

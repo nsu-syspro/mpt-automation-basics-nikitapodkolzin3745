@@ -21,7 +21,7 @@ check: $(TARGET)
 		diff $${test%.txt}.actual $${test%.txt}.expected ; \
 		CODE=$$? ; \
 		rm $${test%.txt}.actual ; \
-		if [[ $$CODE -ne 0 ]] ; then exit 1 ; fi ; \
+		if [ $$CODE -ne 0 ] ; then exit 1 ; fi ; \
 	done
 
 	rm -rf build

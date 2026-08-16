@@ -3,6 +3,8 @@ version := $(shell jq -r .version config.json)
 
 TARGET = build/$(name)
 
+TESTS := $(wildcard test/*.txt)
+
 all: $(TARGET)
 
 $(TARGET): config.json src/wordcount.c
@@ -15,13 +17,18 @@ $(TARGET): config.json src/wordcount.c
 clean:
 	rm -rf build
 
-check: $(TARGET)
-	@for test in test/*.txt ; do \
-		./$(TARGET) < $$test > $${test%.txt}.actual ; \
-		diff $${test%.txt}.actual $${test%.txt}.expected ; \
-		CODE=$$? ; \
-		rm $${test%.txt}.actual ; \
-		if [ $$CODE -ne 0 ] ; then exit 1 ; fi ; \
-	done
+check: $(TESTS)
 
-# 	rm -rf build
+test/%.txt: $(TARGET)
+	@./$(TARGET) < $@ | diff $(@:.txt=.expected) -
+
+# check: $(TARGET)
+# 	@for test in test/*.txt ; do \
+# 		./$(TARGET) < $$test > $${test%.txt}.actual ; \
+# 		diff $${test%.txt}.actual $${test%.txt}.expected ; \
+# 		CODE=$$? ; \
+# 		rm $${test%.txt}.actual ; \
+# 		if [ $$CODE -ne 0 ] ; then exit 1 ; fi ; \
+# 	done
+
+# # 	rm -rf build
